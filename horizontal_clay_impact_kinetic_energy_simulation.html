@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horizontal Clay Impact &amp; Kinetic Energy Experiment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #ede7dd;
+      --bg-gradient: radial-gradient(circle at 20% 0%, #f7f3eb 0%, #e7dfd3 65%, #dfd5c5 100%);
+      --bg-card: rgba(255, 253, 249, 0.94);
+      --bg-canvas: #f9f6f0;
+      --text-main: #1e242b;
+      --text-muted: #5c6470;
+      --border-color: #d6cbb9;
+      --brass-primary: #9a6b21;
+      --brass-hover: #7c5416;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent-amber: #b45309;
+      --accent-amber-bg: #fffbeb;
+      --accent-emerald: #047857;
+      --accent-emerald-bg: #ecfdf5;
+      --accent-purple: #6d28d9;
+      --accent-purple-bg: #f5f3ff;
+      --shadow-sm: 0 2px 6px rgba(45, 34, 18, 0.06);
+      --shadow-md: 0 10px 28px rgba(45, 34, 18, 0.11);
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 48px;
+      min-height: 100vh;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background: rgba(253, 250, 244, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .title-group h1 {
+      font-family: "Cinzel", "Noto Sans TC", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #292015;
+      letter-spacing: 0.01em;
+    }
+
+    .title-group p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: #ebe3d5;
+      border: 1px solid #cfc2ad;
+      border-radius: 999px;
+      padding: 3px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #5c5142;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #b3802d 0%, #865a17 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(134, 90, 23, 0.35);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1120px;
+      margin: 22px auto 0;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Simulation Card */
+    .sim-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 410px;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 720px) {
+      canvas {
+        height: 450px;
+      }
+      .title-group h1 {
+        font-size: 1.02rem;
+      }
+    }
+
+    /* Controls & Sliders Panel */
+    .controls-panel {
+      padding: 16px 22px;
+      display: grid;
+      grid-template-columns: 1.12fr 1.18fr;
+      gap: 20px;
+      align-items: center;
+      background: linear-gradient(to bottom, #fdfbf7, #f7f2e8);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 860px) {
+      .controls-panel {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cfc3af;
+      background: #ffffff;
+      color: #292218;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 39px;
+      box-shadow: 0 1px 2px rgba(41, 34, 24, 0.05);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #faf6ee;
+      border-color: #b5a387;
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #b8842e 0%, #8b5e18 100%);
+      border-color: #7c5212;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(139, 94, 24, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #c69036 0%, #99681c 100%);
+      border-color: #6b460f;
+    }
+
+    .btn-slow.active {
+      background: var(--accent-amber-bg);
+      border-color: #d97706;
+      color: #92400e;
+      box-shadow: inset 0 1px 2px rgba(180, 83, 9, 0.15);
+    }
+
+    .btn-record {
+      background: var(--accent-emerald-bg);
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .btn-record:hover:not(:disabled) {
+      background: #d1fae5;
+      border-color: #34d399;
+    }
+
+    /* Sliders */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-box {
+      background: #ffffff;
+      border: 1px solid #dcd1bf;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #332b20;
+    }
+
+    .slider-val {
+      color: var(--brass-primary);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brass-primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Experiment Data Log Section */
+    .log-section {
+      padding: 16px 22px 20px;
+      background: #fffdf9;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .log-title-wrap h3 {
+      font-family: "Cinzel", "Noto Sans TC", Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #292015;
+    }
+
+    .log-title-wrap p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .log-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .ghost-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4a3b27;
+      background: #f5efe4;
+      border: 1px solid #d6cbb9;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ghost-toggle input {
+      accent-color: var(--brass-primary);
+      cursor: pointer;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #dfd5c5;
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead {
+      background: #f3ece0;
+      color: #3b2f1e;
+    }
+
+    th {
+      padding: 10px 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #dfd5c5;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #efe8dc;
+      color: #29241e;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #faf6ee;
+    }
+
+    .badge-sample {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .ratio-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .ratio-pill.depth {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .empty-row td {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 16px;
+    }
+
+    /* Guidance Questions Section */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: -8px;
+    }
+
+    .section-header h2 {
+      font-family: "Cinzel", "Noto Sans TC", Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #292015;
+    }
+
+    .section-header span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .questions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .questions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .q-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 17px 19px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+
+    .q-card:hover {
+      border-color: #bcae98;
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .q-card.highlighted[data-q="1"] {
+      border-color: var(--primary);
+      background: linear-gradient(to bottom, #f4f8ff, #ffffff);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.12);
+    }
+
+    .q-card.highlighted[data-q="2"] {
+      border-color: var(--accent-amber);
+      background: linear-gradient(to bottom, #fffcf2, #ffffff);
+      box-shadow: 0 8px 20px rgba(180, 83, 9, 0.12);
+    }
+
+    .q-card.highlighted[data-q="3"] {
+      border-color: var(--accent-purple);
+      background: linear-gradient(to bottom, #faf6ff, #ffffff);
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.12);
+    }
+
+    .q-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .q-card[data-q="1"] .q-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .q-card[data-q="2"] .q-badge {
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber);
+    }
+
+    .q-card[data-q="3"] .q-badge {
+      background: var(--accent-purple-bg);
+      color: var(--accent-purple);
+    }
+
+    .q-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.48;
+    }
+
+    .q-prompt {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .q-card[data-q="2"] .q-prompt { color: var(--accent-amber); }
+    .q-card[data-q="3"] .q-prompt { color: var(--accent-purple); }
+
+    .q-details {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.88rem;
+      color: #334155;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .q-details.open {
+      display: block;
+    }
+
+    .q-details ul {
+      padding-left: 18px;
+      margin-bottom: 10px;
+    }
+
+    .q-details li {
+      margin-bottom: 6px;
+    }
+
+    .clue-btn {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid currentColor;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .q-card[data-q="1"] .clue-btn { color: var(--primary); }
+    .q-card[data-q="2"] .clue-btn { color: var(--accent-amber); }
+    .q-card[data-q="3"] .clue-btn { color: var(--accent-purple); }
+
+    .clue-btn:hover {
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .extra-clue {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .extra-clue.open {
+      display: block;
+    }
+
+    .q-card[data-q="1"] .extra-clue { background: var(--primary-light); color: #1e3a8a; }
+    .q-card[data-q="2"] .extra-clue { background: var(--accent-amber-bg); color: #78350f; }
+    .q-card[data-q="3"] .extra-clue { background: var(--accent-purple-bg); color: #4c1d95; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar with Title & Instant EN / 繁中 Toggle -->
+  <header>
+    <div class="header-inner">
+      <div class="title-group">
+        <h1 id="app-title">Horizontal Clay Impact &amp; Kinetic Energy Experiment</h1>
+        <p id="app-subtitle">18th-Century Ballistics &amp; Clay Penetration — Deducing how E<sub>k</sub> depends on speed v and mass m</p>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language Selector">
+        <button type="button" class="lang-btn active" id="btn-en" onclick="setLanguage('en')">EN</button>
+        <button type="button" class="lang-btn" id="btn-zh" onclick="setLanguage('zh')">繁中</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Interactive Simulation & Data Log Card -->
+    <section class="sim-card">
+      <div class="canvas-wrapper">
+        <canvas id="simCanvas"></canvas>
+      </div>
+
+      <!-- Playback Controls & Given Value Sliders -->
+      <div class="controls-panel">
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-fire" onclick="fireLauncher()">🔥 Fire Launcher</button>
+          <button type="button" class="btn" id="btn-pause" onclick="togglePause()" disabled>⏸ Pause</button>
+          <button type="button" class="btn" id="btn-reset" onclick="resetSimulation()">↺ Reset</button>
+          <button type="button" class="btn btn-slow" id="btn-slow" onclick="toggleSlowMo()">🐢 Slow Motion (0.25×)</button>
+          <button type="button" class="btn btn-record" id="btn-record" onclick="recordTrial()" disabled>📌 Record Trial</button>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <div class="slider-header">
+              <label for="slider-speed" id="label-speed">Launch Speed (v)</label>
+              <span class="slider-val" id="val-speed">4.0 m s<sup>-1</sup></span>
+            </div>
+            <input type="range" id="slider-speed" min="1.0" max="10.0" step="0.5" value="4.0" oninput="onSliderChange()" />
+            <div class="slider-ticks">
+              <span>1.0 m s<sup>-1</sup></span>
+              <span>5.5 m s<sup>-1</sup></span>
+              <span>10.0 m s<sup>-1</sup></span>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <label for="slider-mass" id="label-mass">Ball Mass (m)</label>
+              <span class="slider-val" id="val-mass">2.0 kg</span>
+            </div>
+            <input type="range" id="slider-mass" min="1.0" max="5.0" step="0.5" value="2.0" oninput="onSliderChange()" />
+            <div class="slider-ticks">
+              <span>1.0 kg</span>
+              <span>3.0 kg</span>
+              <span>5.0 kg</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Experiment Data Log Table & Ghost Overlay Toggle -->
+      <div class="log-section">
+        <div class="log-header">
+          <div class="log-title-wrap">
+            <h3 id="log-heading">Experiment Data Log (Penetration Depth Comparison)</h3>
+            <p id="log-sub">Ratios are calculated relative to Trial 1 so you can spot the mathematical pattern</p>
+          </div>
+          <div class="log-actions">
+            <label class="ghost-toggle">
+              <input type="checkbox" id="chk-ghost" checked onchange="drawScene()" />
+              <span id="lbl-ghost">Show Recorded Craters in Clay</span>
+            </label>
+            <button type="button" class="btn" id="btn-clear-log" onclick="clearLog()">🗑 Clear Log</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="th-trial">Trial #</th>
+                <th id="th-mass">Mass m (kg)</th>
+                <th id="th-speed">Launch Speed v (m s<sup>-1</sup>)</th>
+                <th id="th-sratio">Speed Ratio (v / v<sub>1</sub>)</th>
+                <th id="th-depth">Penetration Depth d (cm)</th>
+                <th id="th-dratio">Depth Ratio (d / d<sub>1</sub>)</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guided Inquiry Section -->
+    <div class="section-header">
+      <h2 id="guidance-heading">Guided Deduction: Work &amp; Kinetic Energy</h2>
+      <span id="guidance-sub">Click a question card to highlight the apparatus and reveal step-by-step hints</span>
+    </div>
+
+    <!-- Three Clickable Guidance Cards -->
+    <section class="questions-grid">
+      <!-- Question 1 -->
+      <article class="q-card" data-q="1" onclick="handleCardClick(event, 1)">
+        <span class="q-badge" id="q1-badge">Step 1 · Horizontal Motion</span>
+        <h3 class="q-title" id="q1-title">Why do we launch the metal sphere horizontally along a level track into the clay?</h3>
+        <div class="q-prompt" id="q1-prompt">Click for more details ▾</div>
+        <div class="q-details" id="q1-details">
+          <ul id="q1-list"></ul>
+          <button type="button" class="clue-btn" id="q1-clue-btn" onclick="handleClueClick(event, 1)">Need one more clue?</button>
+          <div class="extra-clue" id="q1-extra"></div>
+        </div>
+      </article>
+
+      <!-- Question 2 -->
+      <article class="q-card" data-q="2" onclick="handleCardClick(event, 2)">
+        <span class="q-badge" id="q2-badge">Step 2 · Clay Resistance &amp; Work</span>
+        <h3 class="q-title" id="q2-title">How does the penetration depth d measure the ball's initial kinetic energy E<sub>k</sub>?</h3>
+        <div class="q-prompt" id="q2-prompt">Click for more details ▾</div>
+        <div class="q-details" id="q2-details">
+          <ul id="q2-list"></ul>
+          <button type="button" class="clue-btn" id="q2-clue-btn" onclick="handleClueClick(event, 2)">Need one more clue?</button>
+          <div class="extra-clue" id="q2-extra"></div>
+        </div>
+      </article>
+
+      <!-- Question 3 -->
+      <article class="q-card" data-q="3" onclick="handleCardClick(event, 3)">
+        <span class="q-badge" id="q3-badge">Step 3 · Speed vs. Depth Pattern</span>
+        <h3 class="q3-title" id="q3-title">Compare Trial 1 (v = 2.0 m s<sup>-1</sup>) and Trial 2 (v = 4.0 m s<sup>-1</sup>) at m = 2.0 kg. How does E<sub>k</sub> depend on v?</h3>
+        <div class="q-prompt" id="q3-prompt">Click for more details ▾</div>
+        <div class="q-details" id="q3-details">
+          <ul id="q3-list"></ul>
+          <button type="button" class="clue-btn" id="q3-clue-btn" onclick="handleClueClick(event, 3)">Need one more clue?</button>
+          <div class="extra-clue" id="q3-extra"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (EN / 繁中)
+    // =========================================================================
+    const i18n = {
+      en: {
+        appTitle: "Horizontal Clay Impact & Kinetic Energy Experiment",
+        appSubtitle: "18th-Century Ballistics & Clay Penetration — Deducing how E<sub>k</sub> depends on speed v and mass m",
+        fire: "🔥 Fire Launcher",
+        pause: "⏸ Pause",
+        resume: "▶ Resume",
+        reset: "↺ Reset",
+        slowMo: "🐢 Slow Motion (0.25×)",
+        recordTrial: "📌 Record Trial",
+        clearLog: "🗑 Clear Log",
+        labelSpeed: "Launch Speed (v)",
+        labelMass: "Ball Mass (m)",
+        logHeading: "Experiment Data Log (Penetration Depth Comparison)",
+        logSub: "Ratios are calculated relative to Trial 1 so you can spot the mathematical pattern",
+        lblGhost: "Show Recorded Craters in Clay",
+        thTrial: "Trial #",
+        thMass: "Mass m (kg)",
+        thSpeed: "Launch Speed v (m s<sup>-1</sup>)",
+        thSratio: "Speed Ratio (v / v<sub>1</sub>)",
+        thDepth: "Penetration Depth d (cm)",
+        thDratio: "Depth Ratio (d / d<sub>1</sub>)",
+        sampleTag: "Sample",
+        emptyLog: "No trials recorded yet. Fire the launcher and click 'Record Trial'!",
+        guidanceHeading: "Guided Deduction: Work & Kinetic Energy",
+        guidanceSub: "Click a question card to highlight the apparatus and reveal step-by-step hints",
+
+        canvas: {
+          labTitle: "18th-Century Horizontal Brass Launcher & Soft Clay Tank",
+          resistanceNote: "Constant Clay Resistance: F_clay = 1000 N · Frictionless Guide Track",
+          launcherLabel: "Brass Spring Cannon",
+          trackLabel: "Frictionless Brass Guide Track (Constant Height)",
+          clayLabel: "Soft Potter's Clay",
+          caliperLabel: "Brass Depth Caliper",
+          hudTitle: "LIVE INSTRUMENT READOUT",
+          hudMass: "Ball Mass",
+          hudSpeed: "Current Speed",
+          hudDepth: "Penetration d",
+          hudEnergy: "Kinetic Energy",
+          statusReady: "Loaded & Ready",
+          statusTrack: "Gliding at constant speed v...",
+          statusClay: "Penetrating clay (decelerating)...",
+          statusStopped: "Stopped in clay — Record Trial!",
+          hlQ1: "Focus: Horizontal Launch along Frictionless Track (No Change in Height)",
+          hlQ2: "Focus: Constant Retarding Force F_clay × Penetration Depth d",
+          hlQ3: "Focus: Compare 2× Speed (2.0 vs 4.0 m s⁻¹) → 4× Depth (0.40 vs 1.60 cm)!"
+        },
+
+        q1: {
+          badge: "Step 1 · Horizontal Motion",
+          title: "Why do we launch the metal sphere horizontally along a level track into the clay?",
+          promptClosed: "Click for more details ▾",
+          promptOpen: "Step-by-step guide ▴",
+          bullets: [
+            "Because the brass guide track is completely horizontal and frictionless, the sphere's height never changes (gravitational potential energy stays constant).",
+            "No net horizontal force acts on the sphere before it hits the clay, so it enters the clay at the exact launch speed v.",
+            "This isolates <strong>kinetic energy E<sub>k</sub></strong> as the sole form of mechanical energy transferred to the clay."
+          ],
+          clueBtn: "Need one more clue?",
+          extraClue: "Look at the speed readout while the ball glides along the brass track: v remains completely steady until the instant it touches the clay wall!"
+        },
+        q2: {
+          badge: "Step 2 · Clay Resistance & Work",
+          title: "How does the penetration depth d measure the ball's initial kinetic energy E<sub>k</sub>?",
+          promptClosed: "Click for more details ▾",
+          promptOpen: "Step-by-step guide ▴",
+          bullets: [
+            "Inside the soft clay, a constant horizontal resistive force F<sub>clay</sub> = 1000 N opposes the sphere's motion until it stops.",
+            "By the work-energy theorem, the work done against the resistive force equals the initial kinetic energy lost: W = F<sub>clay</sub> × d = E<sub>k</sub>.",
+            "Since F<sub>clay</sub> is constant, the penetration depth d is directly proportional to the sphere's kinetic energy: <strong>E<sub>k</sub> ∝ d</strong>."
+          ],
+          clueBtn: "Need one more clue?",
+          extraClue: "Keep v = 4.0 m s<sup>-1</sup> fixed and compare m = 1.0 kg (d = 0.80 cm) with m = 2.0 kg (d = 1.60 cm). Doubling mass doubles d, proving E<sub>k</sub> ∝ m."
+        },
+        q3: {
+          badge: "Step 3 · Speed vs. Depth Pattern",
+          title: "Compare Trial 1 (v = 2.0 m s<sup>-1</sup>) and Trial 2 (v = 4.0 m s<sup>-1</sup>) at m = 2.0 kg. How does E<sub>k</sub> depend on v?",
+          promptClosed: "Click for more details ▾",
+          promptOpen: "Step-by-step guide ▴",
+          bullets: [
+            "Look at the Experiment Data Log: when launch speed v increases from 2.0 m s<sup>-1</sup> to 4.0 m s<sup>-1</sup> (a Speed Ratio of <strong>2.00×</strong>), the penetration depth jumps from 0.40 cm to 1.60 cm.",
+            "Calculate the Depth Ratio: 1.60 cm / 0.40 cm = <strong>4.00×</strong> (which equals 2<sup>2</sup>)!",
+            "Try firing at v = 6.0 m s<sup>-1</sup> (3.00× speed of Trial 1) and record it: you will see a Depth Ratio of <strong>9.00×</strong> (3<sup>2</sup>)."
+          ],
+          clueBtn: "Need one more clue?",
+          extraClue: "Since E<sub>k</sub> ∝ d, and d scales with v<sup>2</sup> while also scaling with m, combine them to deduce how E<sub>k</sub> depends on both m and v!"
+        }
+      },
+
+      zh: {
+        appTitle: "水平射擊黏土與動能公式探索實驗",
+        appSubtitle: "十八世紀彈道與黏土貫入實驗 — 推導動能 E<sub>k</sub> 如何取決於速率 v 與質量 m",
+        fire: "🔥 發射金屬球",
+        pause: "⏸ 暫停",
+        resume: "▶ 繼續",
+        reset: "↺ 重設",
+        slowMo: "🐢 慢動作 (0.25×)",
+        recordTrial: "📌 記錄實驗",
+        clearLog: "🗑 清除記錄",
+        labelSpeed: "發射速率 (v)",
+        labelMass: "金屬球質量 (m)",
+        logHeading: "實驗數據記錄表（貫入深度對比）",
+        logSub: "所有倍數均相對於「實驗 1」計算，助你找出速率與深度的數學規律",
+        lblGhost: "在黏土中顯示已記錄凹痕位置",
+        thTrial: "實驗編號",
+        thMass: "質量 m (kg)",
+        thSpeed: "發射速率 v (m s<sup>-1</sup>)",
+        thSratio: "速率倍數 (v / v<sub>1</sub>)",
+        thDepth: "貫入深度 d (cm)",
+        thDratio: "深度倍數 (d / d<sub>1</sub>)",
+        sampleTag: "預設範例",
+        emptyLog: "暫無實驗記錄。請發射金屬球並點擊「記錄實驗」！",
+        guidanceHeading: "引導式推導：作功與動能",
+        guidanceSub: "點擊下方問題卡，可標示實驗裝置重點並逐步顯示提示",
+
+        canvas: {
+          labTitle: "十八世紀水平黃銅彈射器與軟黏土測試槽",
+          resistanceNote: "恆定黏土阻力：F_clay = 1000 N · 無摩擦黃銅導軌",
+          launcherLabel: "黃銅彈簧發射器",
+          trackLabel: "無摩擦水平黃銅導軌（高度不變）",
+          clayLabel: "軟陶泥／黏土塊",
+          caliperLabel: "黃銅深度游標尺",
+          hudTitle: "即時儀器測量讀數",
+          hudMass: "金屬球質量",
+          hudSpeed: "即時速率",
+          hudDepth: "貫入深度 d",
+          hudEnergy: "初始動能",
+          statusReady: "已上膛，準備發射",
+          statusTrack: "沿水平導軌等速滑行中...",
+          statusClay: "貫入黏土中（勻減速）...",
+          statusStopped: "已停在黏土內 — 請記錄實驗！",
+          hlQ1: "觀察重點：沿無摩擦水平導軌發射（重力勢能不變）",
+          hlQ2: "觀察重點：恆定黏土阻力 F_clay × 貫入深度 d",
+          hlQ3: "觀察重點：速率增至 2 倍（2.0 對比 4.0 m s⁻¹）→ 貫入深度增至 4 倍（0.40 對比 1.60 cm）！"
+        },
+
+        q1: {
+          badge: "第一步 · 水平等速運動",
+          title: "為什麼實驗要讓金屬球沿水平無摩擦導軌射入黏土？",
+          promptClosed: "點擊查看提示 ▾",
+          promptOpen: "逐步分析提示 ▴",
+          bullets: [
+            "由於黃銅導軌完全水平且無摩擦，金屬球的高度維持不變（重力勢能沒有改變）。",
+            "在撞擊黏土前，金屬球不受水平淨力作用，因此能以準確的發射速率 v 進入黏土。",
+            "這樣可確保轉化為黏土內能的能量完全來自金屬球的<strong>動能 E<sub>k</sub></strong>。"
+          ],
+          clueBtn: "需要多一個提示？",
+          extraClue: "觀察金屬球在導軌上滑行時的即時速率讀數：在接觸黏土牆壁的一刻之前，速率 v 始終保持不變！"
+        },
+        q2: {
+          badge: "第二步 · 黏土阻力與作功",
+          title: "貫入深度 d 如何反映金屬球撞擊前的初始動能 E<sub>k</sub>？",
+          promptClosed: "點擊查看提示 ▾",
+          promptOpen: "逐步分析提示 ▴",
+          bullets: [
+            "在軟黏土內部，恆定的水平阻力 F<sub>clay</sub> = 1000 N 阻礙金屬球前進直至完全停下。",
+            "根據功能定理，克服黏土阻力所作的功等於金屬球失去的初始動能：W = F<sub>clay</sub> × d = E<sub>k</sub>。",
+            "由於阻力 F<sub>clay</sub> 恆定不變，貫入深度 d 與金屬球的動能成正比：<strong>E<sub>k</sub> ∝ d</strong>。"
+          ],
+          clueBtn: "需要多一個提示？",
+          extraClue: "保持速率 v = 4.0 m s<sup>-1</sup> 不變，比較 m = 1.0 kg（d = 0.80 cm）與 m = 2.0 kg（d = 1.60 cm）。質量加倍時深度 d 亦加倍，證明 E<sub>k</sub> ∝ m。"
+        },
+        q3: {
+          badge: "第三步 · 速率與深度的關係",
+          title: "比較質量 m = 2.0 kg 時的實驗 1（v = 2.0 m s<sup>-1</sup>）與實驗 2（v = 4.0 m s<sup>-1</sup>），推導 E<sub>k</sub> 與 v 的關係。",
+          promptClosed: "點擊查看提示 ▾",
+          promptOpen: "逐步分析提示 ▴",
+          bullets: [
+            "觀察實驗數據記錄表：當發射速率 v 由 2.0 m s<sup>-1</sup> 增至 4.0 m s<sup>-1</sup>（速率倍數為 <strong>2.00×</strong>）時，貫入深度由 0.40 cm 增至 1.60 cm。",
+            "計算深度倍數：1.60 cm / 0.40 cm = <strong>4.00×</strong>（即 2<sup>2</sup> 倍）！",
+            "試以 v = 6.0 m s<sup>-1</sup>（實驗 1 速率的 3.00×）發射並記錄數據，你會發現深度倍數增至 <strong>9.00×</strong>（即 3<sup>2</sup> 倍）。"
+          ],
+          clueBtn: "需要多一個提示？",
+          extraClue: "既然 E<sub>k</sub> ∝ d，而 d 與 v<sup>2</sup> 成正比且與質量 m 成正比，綜合兩者即可寫出動能 E<sub>k</sub> 的比例關係！"
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. PHYSICS CONSTANTS & SIMULATION STATE
+    // =========================================================================
+    const F_CLAY = 1000.0; // Constant resistive force of soft clay (N)
+    const TRACK_LENGTH_M = 1.4; // Visual runway length before clay face (m)
+    // Max possible depth: m = 5.0 kg, v = 10.0 m/s => E_k = 250 J => d = 0.25 m = 25.0 cm
+    const MAX_DEPTH_CM = 25.0;
+
+    let currentLang = "en";
+    let launchSpeed = 4.0; // m/s (1.0 to 10.0)
+    let mass = 2.0;        // kg  (1.0 to 5.0)
+
+    // Simulation states: 'ready' | 'track' | 'penetrating' | 'stopped'
+    let simState = "ready";
+    let isPaused = false;
+    let isSlowMo = false;
+
+    let ballPosM = 0;         // Position along track (0 = muzzle, TRACK_LENGTH_M = clay wall)
+    let currentVel = 0;       // Instantaneous speed (m/s)
+    let currentDepthM = 0;    // Current penetration depth inside clay (m)
+    let targetDepthM = 0;     // Theoretical final penetration depth (m)
+    let springCompression = 1; // 1 = compressed ready to fire, 0 = released
+
+    // Visual effects
+    let clayParticles = [];
+    let trailPositions = [];
+
+    let activeQuestion = null;
+    const cardStages = { 1: 0, 2: 0, 3: 0 };
+
+    // Pre-loaded sample trials (m = 2.0 kg at v = 2.0 m/s -> 0.40 cm, and v = 4.0 m/s -> 1.60 cm)
+    let recordedTrials = [
+      { m: 2.0, v: 2.0, dCm: (0.5 * 2.0 * 2.0 * 2.0 / F_CLAY) * 100, isSample: true },
+      { m: 2.0, v: 4.0, dCm: (0.5 * 2.0 * 4.0 * 4.0 / F_CLAY) * 100, isSample: true }
+    ];
+
+    // =========================================================================
+    // 3. DOM & LANGUAGE SWITCHING (NO MOTION RESET)
+    // =========================================================================
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-zh").classList.toggle("active", lang === "zh");
+
+      const t = i18n[lang];
+      document.getElementById("app-title").innerHTML = t.appTitle;
+      document.getElementById("app-subtitle").innerHTML = t.appSubtitle;
+
+      document.getElementById("btn-fire").textContent = t.fire;
+      document.getElementById("btn-pause").textContent = isPaused ? t.resume : t.pause;
+      document.getElementById("btn-reset").textContent = t.reset;
+      document.getElementById("btn-slow").textContent = t.slowMo;
+      document.getElementById("btn-record").textContent = t.recordTrial;
+      document.getElementById("btn-clear-log").textContent = t.clearLog;
+
+      document.getElementById("label-speed").textContent = t.labelSpeed;
+      document.getElementById("label-mass").textContent = t.labelMass;
+
+      document.getElementById("log-heading").textContent = t.logHeading;
+      document.getElementById("log-sub").textContent = t.logSub;
+      document.getElementById("lbl-ghost").textContent = t.lblGhost;
+      document.getElementById("th-trial").innerHTML = t.thTrial;
+      document.getElementById("th-mass").innerHTML = t.thMass;
+      document.getElementById("th-speed").innerHTML = t.thSpeed;
+      document.getElementById("th-sratio").innerHTML = t.thSratio;
+      document.getElementById("th-depth").innerHTML = t.thDepth;
+      document.getElementById("th-dratio").innerHTML = t.thDratio;
+
+      document.getElementById("guidance-heading").textContent = t.guidanceHeading;
+      document.getElementById("guidance-sub").textContent = t.guidanceSub;
+
+      [1, 2, 3].forEach((qNum) => {
+        const qData = t["q" + qNum];
+        document.getElementById(`q${qNum}-badge`).textContent = qData.badge;
+        document.getElementById(`q${qNum}-title`).innerHTML = qData.title;
+        document.getElementById(`q${qNum}-prompt`).textContent =
+          cardStages[qNum] === 0 ? qData.promptClosed : qData.promptOpen;
+
+        const ul = document.getElementById(`q${qNum}-list`);
+        ul.innerHTML = qData.bullets.map((b) => `<li>${b}</li>`).join("");
+
+        document.getElementById(`q${qNum}-clue-btn`).textContent = qData.clueBtn;
+        document.getElementById(`q${qNum}-extra`).innerHTML = qData.extraClue;
+      });
+
+      renderLogTable();
+      drawScene();
+    }
+
+    // =========================================================================
+    // 4. SIMULATION CONTROLS & LOG TABLE
+    // =========================================================================
+    function onSliderChange() {
+      launchSpeed = parseFloat(document.getElementById("slider-speed").value);
+      mass = parseFloat(document.getElementById("slider-mass").value);
+
+      document.getElementById("val-speed").innerHTML = `${launchSpeed.toFixed(1)} m s<sup>-1</sup>`;
+      document.getElementById("val-mass").textContent = `${mass.toFixed(1)} kg`;
+
+      resetSimulation();
+    }
+
+    function fireLauncher() {
+      if (simState === "stopped") {
+        resetSimulation();
+      }
+      simState = "track";
+      isPaused = false;
+      ballPosM = 0;
+      currentVel = launchSpeed;
+      currentDepthM = 0;
+      springCompression = 0;
+      clayParticles = [];
+      trailPositions = [];
+      targetDepthM = (0.5 * mass * launchSpeed * launchSpeed) / F_CLAY;
+
+      updateButtonStates();
+    }
+
+    function togglePause() {
+      if (simState === "track" || simState === "penetrating") {
+        isPaused = !isPaused;
+        updateButtonStates();
+      }
+    }
+
+    function resetSimulation() {
+      simState = "ready";
+      isPaused = false;
+      ballPosM = 0;
+      currentVel = 0;
+      currentDepthM = 0;
+      targetDepthM = 0;
+      springCompression = 1;
+      clayParticles = [];
+      trailPositions = [];
+      updateButtonStates();
+      drawScene();
+    }
+
+    function toggleSlowMo() {
+      isSlowMo = !isSlowMo;
+      document.getElementById("btn-slow").classList.toggle("active", isSlowMo);
+    }
+
+    function recordTrial() {
+      if (simState !== "stopped") return;
+      const dCm = targetDepthM * 100;
+
+      // Avoid duplicate consecutive identical shots
+      const last = recordedTrials[recordedTrials.length - 1];
+      if (last && !last.isSample && Math.abs(last.m - mass) < 0.01 && Math.abs(last.v - launchSpeed) < 0.01) {
+        return;
+      }
+
+      recordedTrials.push({
+        m: mass,
+        v: launchSpeed,
+        dCm: dCm,
+        isSample: false
+      });
+
+      renderLogTable();
+      drawScene();
+    }
+
+    function clearLog() {
+      recordedTrials = [];
+      renderLogTable();
+      drawScene();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("log-tbody");
+      const t = i18n[currentLang];
+
+      if (recordedTrials.length === 0) {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="6">${t.emptyLog}</td></tr>`;
+        return;
+      }
+
+      const baseV = recordedTrials[0].v;
+      const baseD = recordedTrials[0].dCm;
+
+      tbody.innerHTML = recordedTrials
+        .map((row, idx) => {
+          const speedRatio = row.v / baseV;
+          const depthRatio = row.dCm / baseD;
+          const sampleBadge = row.isSample ? `<span class="badge-sample">${t.sampleTag}</span>` : "";
+
+          return `
+            <tr>
+              <td><strong>#${idx + 1}</strong>${sampleBadge}</td>
+              <td>${row.m.toFixed(1)}</td>
+              <td><strong>${row.v.toFixed(1)}</strong></td>
+              <td><span class="ratio-pill">${speedRatio.toFixed(2)}×</span></td>
+              <td><strong>${row.dCm.toFixed(2)}</strong></td>
+              <td><span class="ratio-pill depth">${depthRatio.toFixed(2)}×</span></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function updateButtonStates() {
+      const t = i18n[currentLang];
+      const btnFire = document.getElementById("btn-fire");
+      const btnPause = document.getElementById("btn-pause");
+      const btnRecord = document.getElementById("btn-record");
+
+      btnFire.disabled = (simState === "track" || simState === "penetrating") && !isPaused;
+      btnPause.disabled = !(simState === "track" || simState === "penetrating");
+      btnPause.textContent = isPaused ? t.resume : t.pause;
+      btnRecord.disabled = simState !== "stopped";
+    }
+
+    function spawnClayBurst(count) {
+      for (let i = 0; i < count; i++) {
+        const dirY = i % 2 === 0 ? -1 : 1;
+        clayParticles.push({
+          dx: -(2 + Math.random() * 8),
+          dy: dirY * (8 + Math.random() * 14),
+          vx: -(28 + Math.random() * 65),
+          vy: dirY * (25 + Math.random() * 55) - 25,
+          size: 2.2 + Math.random() * 2.5,
+          alpha: 0.95
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. GUIDANCE CARDS INTERACTION
+    // =========================================================================
+    function handleCardClick(event, qNum) {
+      if (event.target.closest(".clue-btn")) return;
+
+      activeQuestion = qNum;
+      document.querySelectorAll(".q-card").forEach((card) => {
+        card.classList.toggle("highlighted", parseInt(card.dataset.q, 10) === qNum);
+      });
+
+      if (cardStages[qNum] === 0) {
+        cardStages[qNum] = 1;
+        document.getElementById(`q${qNum}-details`).classList.add("open");
+        document.getElementById(`q${qNum}-prompt`).textContent = i18n[currentLang]["q" + qNum].promptOpen;
+      }
+      drawScene();
+    }
+
+    function handleClueClick(event, qNum) {
+      event.stopPropagation();
+      activeQuestion = qNum;
+      document.querySelectorAll(".q-card").forEach((card) => {
+        card.classList.toggle("highlighted", parseInt(card.dataset.q, 10) === qNum);
+      });
+
+      cardStages[qNum] = 2;
+      document.getElementById(`q${qNum}-extra`).classList.add("open");
+      event.target.style.display = "none";
+      drawScene();
+    }
+
+    // =========================================================================
+    // 6. CANVAS SUBSCRIPT HELPER & RESPONSIVE RESIZE
+    // =========================================================================
+    function drawSubText(ctx, main, sub, x, y, fontSize = 14, color = "#1e293b", align = "left") {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.font = `700 ${fontSize}px "Inter", "Noto Sans TC", -apple-system, sans-serif`;
+      const mainWidth = ctx.measureText(main).width;
+
+      ctx.font = `700 ${Math.round(fontSize * 0.72)}px "Inter", "Noto Sans TC", -apple-system, sans-serif`;
+      const subWidth = sub ? ctx.measureText(sub).width : 0;
+      const totalWidth = mainWidth + subWidth;
+
+      let startX = x;
+      if (align === "center") startX = x - totalWidth / 2;
+      if (align === "right") startX = x - totalWidth;
+
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = `700 ${fontSize}px "Inter", "Noto Sans TC", -apple-system, sans-serif`;
+      ctx.fillText(main, startX, y);
+
+      if (sub) {
+        ctx.font = `700 ${Math.round(fontSize * 0.72)}px "Inter", "Noto Sans TC", -apple-system, sans-serif`;
+        ctx.fillText(sub, startX + mainWidth + 1, y + Math.round(fontSize * 0.26));
+      }
+      ctx.restore();
+      return totalWidth;
+    }
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawScene();
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    // =========================================================================
+    // 7. ANIMATION LOOP (KINEMATICS & CLAY PENETRATION)
+    // =========================================================================
+    let lastTimestamp = null;
+
+    function animate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const rawDt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+
+      if (!isPaused) {
+        const dt = rawDt * (isSlowMo ? 0.25 : 1.0);
+
+        if (simState === "track") {
+          trailPositions.push(ballPosM);
+          if (trailPositions.length > 7) trailPositions.shift();
+
+          // Visual track speed scaled so even 10 m/s is clearly observable
+          const visualSpeedScale = 0.52;
+          ballPosM += launchSpeed * visualSpeedScale * dt;
+
+          if (ballPosM >= TRACK_LENGTH_M) {
+            ballPosM = TRACK_LENGTH_M;
+            currentVel = launchSpeed;
+            simState = "penetrating";
+            trailPositions = [];
+            spawnClayBurst(Math.min(20, Math.round(6 + launchSpeed * 1.4)));
+          }
+        } else if (simState === "penetrating") {
+          // Constant deceleration: a = F_clay / m
+          const decel = F_CLAY / mass;
+          currentVel = Math.max(0, currentVel - decel * dt);
+
+          // Advance depth smoothly over ~0.35s so user sees the crater forming clearly
+          const stepDepth = Math.max((targetDepthM / 0.35) * dt, 0.0005);
+          currentDepthM += stepDepth;
+
+          if (currentDepthM >= targetDepthM) {
+            currentDepthM = targetDepthM;
+            currentVel = 0;
+            simState = "stopped";
+            updateButtonStates();
+          }
+        }
+
+        // Update clay impact particles
+        if (clayParticles.length > 0) {
+          for (let i = clayParticles.length - 1; i >= 0; i--) {
+            const p = clayParticles[i];
+            p.dx += p.vx * dt;
+            p.dy += p.vy * dt;
+            p.vy += 180 * dt;
+            p.alpha -= 1.5 * dt;
+            if (p.alpha <= 0) {
+              clayParticles.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      drawScene();
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // 8. CANVAS RENDERING (18TH-CENTURY HORIZONTAL CANNON & CLAY TANK)
+    // =========================================================================
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawScene() {
+      const W = canvas.clientWidth;
+      const H = canvas.clientHeight;
+      const t = i18n[currentLang].canvas;
+      const isMobile = W < 720;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Warm parchment studio background
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#fbf8f2");
+      bgGrad.addColorStop(1, "#f1eadf");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Architectural drafting grid
+      ctx.strokeStyle = "rgba(180, 165, 142, 0.22)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 30) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < H; gy += 30) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(W, gy);
+        ctx.stroke();
+      }
+
+      // Top Title & Physics Banner
+      ctx.fillStyle = "#292015";
+      ctx.font = '700 14px "Inter", "Noto Sans TC", sans-serif';
+      ctx.textAlign = "left";
+      ctx.fillText(t.labTitle, 18, 25);
+
+      // Right-aligned F_clay note using custom subscript helper
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#7c5416";
+      ctx.font = '600 12px "Inter", "Noto Sans TC", sans-serif';
+      const rightNote = currentLang === "en" ? "= 1000 N · Frictionless Track" : "= 1000 N · 無摩擦黃銅導軌";
+      const rightNoteW = ctx.measureText(rightNote).width;
+      ctx.fillText(rightNote, W - 18, 25);
+      drawSubText(ctx, "F", "clay", W - 18 - rightNoteW - 4, 25, 12, "#7c5416", "right");
+
+      // -----------------------------------------------------------------------
+      // A. TOP HUD BAR: LIVE INSTRUMENT READOUTS (E_k KEPT AS "? J")
+      // -----------------------------------------------------------------------
+      const hudX = 18;
+      const hudY = activeQuestion !== null ? 64 : 38;
+      const hudW = W - 36;
+      const hudH = isMobile ? 84 : 62;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#d6cbb9";
+      ctx.lineWidth = 1.2;
+      drawRoundRect(ctx, hudX, hudY, hudW, hudH, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // Status Pill on HUD
+      let statusLabel = t.statusReady;
+      let statusColor = "#64748b";
+      if (simState === "track") { statusLabel = t.statusTrack; statusColor = "#1d4ed8"; }
+      if (simState === "penetrating") { statusLabel = t.statusClay; statusColor = "#b45309"; }
+      if (simState === "stopped") { statusLabel = t.statusStopped; statusColor = "#047857"; }
+
+      ctx.fillStyle = statusColor;
+      ctx.font = '700 11.5px "Inter", "Noto Sans TC", sans-serif';
+      ctx.textAlign = "left";
+      ctx.fillText(`● ${statusLabel}`, hudX + 14, hudY + 19);
+
+      // 4 Readout Metrics across HUD
+      const metricStartY = isMobile ? hudY + 46 : hudY + 44;
+      const colStep = hudW / 4;
+
+      // 1. Mass m
+      ctx.fillStyle = "#64748b";
+      ctx.font = '600 11px "Inter", "Noto Sans TC", sans-serif';
+      ctx.fillText(`${t.hudMass} (m)`, hudX + 14, metricStartY - 14);
+      ctx.fillStyle = "#1e242b";
+      ctx.font = '700 14px "Inter", sans-serif';
+      ctx.fillText(`${mass.toFixed(1)} kg`, hudX + 14, metricStartY + 4);
+
+      // 2. Speed v
+      ctx.fillStyle = "#64748b";
+      ctx.font = '600 11px "Inter", "Noto Sans TC", sans-serif';
+      ctx.fillText(`${t.hudSpeed} (v)`, hudX + colStep + 8, metricStartY - 14);
+      ctx.fillStyle = activeQuestion === 1 || activeQuestion === 3 ? "#1d4ed8" : "#1e242b";
+      ctx.font = '700 14px "Inter", sans-serif';
+      const dispSpeed = simState === "ready" ? `${launchSpeed.toFixed(1)} m s⁻¹` : `${currentVel.toFixed(2)} m s⁻¹`;
+      ctx.fillText(dispSpeed, hudX + colStep + 8, metricStartY + 4);
+
+      // 3. Penetration Depth d
+      ctx.fillStyle = "#64748b";
+      ctx.font = '600 11px "Inter", "Noto Sans TC", sans-serif';
+      ctx.fillText(t.hudDepth, hudX + colStep * 2 + 4, metricStartY - 14);
+      ctx.fillStyle = activeQuestion === 2 || activeQuestion === 3 ? "#b45309" : "#047857";
+      ctx.font = '700 14px "Inter", sans-serif';
+      const dispDepth = simState === "penetrating" || simState === "stopped" ? `${(currentDepthM * 100).toFixed(2)} cm` : "0.00 cm";
+      ctx.fillText(dispDepth, hudX + colStep * 2 + 4, metricStartY + 4);
+
+      // 4. Hidden Kinetic Energy E_k = ? J
+      ctx.fillStyle = "#64748b";
+      ctx.font = '600 11px "Inter", "Noto Sans TC", sans-serif';
+      ctx.fillText(t.hudEnergy, hudX + colStep * 3, metricStartY - 14);
+      drawSubText(ctx, "E", "k = ? J", hudX + colStep * 3, metricStartY + 4, 14, "#9a6b21", "left");
+
+      // -----------------------------------------------------------------------
+      // B. MAIN HORIZONTAL APPARATUS: BRASS CANNON -> TRACK -> GLASS CLAY TANK
+      // -----------------------------------------------------------------------
+      const benchY = H - 36;
+      const trackSurfaceY = benchY - 62;
+      const ballRadius = 11 + (mass - 1.0) * 2.2; // Scales cleanly from 1.0 kg to 5.0 kg
+      const ballCenterY = trackSurfaceY - ballRadius;
+
+      // Key Horizontal Coordinates
+      const cannonBackX = isMobile ? 28 : 46;
+      const cannonMuzzleX = isMobile ? 132 : 178;
+      const clayLeftX = isMobile ? W * 0.54 : W * 0.53;
+      const clayRightX = W - (isMobile ? 24 : 38);
+      const clayWidthPx = clayRightX - clayLeftX;
+      const clayTopY = trackSurfaceY - 56;
+      const clayBottomY = benchY - 6;
+
+      // Scale for penetration inside clay block: MAX_DEPTH_CM (25.0 cm) maps to ~82% of clayWidthPx
+      const pxPerCm = (clayWidthPx * 0.82) / MAX_DEPTH_CM;
+
+      // Carved Mahogany Workbench
+      const benchGrad = ctx.createLinearGradient(0, benchY, 0, H);
+      benchGrad.addColorStop(0, "#7c3f1d");
+      benchGrad.addColorStop(0.45, "#5c2c12");
+      benchGrad.addColorStop(1, "#3a1a09");
+      ctx.fillStyle = benchGrad;
+      ctx.fillRect(0, benchY, W, H - benchY);
+
+      ctx.strokeStyle = "#3a1a09";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, benchY);
+      ctx.lineTo(W, benchY);
+      ctx.stroke();
+
+      // Frictionless Brass Guide Track & Support Pillars
+      const trackGrad = ctx.createLinearGradient(0, trackSurfaceY, 0, trackSurfaceY + 12);
+      trackGrad.addColorStop(0, "#f5d076");
+      trackGrad.addColorStop(0.5, "#b88228");
+      trackGrad.addColorStop(1, "#704a0e");
+      ctx.fillStyle = trackGrad;
+      ctx.fillRect(cannonMuzzleX - 8, trackSurfaceY, clayLeftX - cannonMuzzleX + 8, 11);
+
+      // Brass Support Pillars under Track
+      [cannonMuzzleX + 26, (cannonMuzzleX + clayLeftX) / 2, clayLeftX - 28].forEach((px) => {
+        if (px > cannonMuzzleX + 10 && px < clayLeftX - 10) {
+          ctx.fillStyle = "#8c5e16";
+          ctx.fillRect(px - 5, trackSurfaceY + 11, 10, benchY - (trackSurfaceY + 11));
+          ctx.fillStyle = "#b45309";
+          drawRoundRect(ctx, px - 10, benchY - 6, 20, 6, 2);
+          ctx.fill();
+        }
+      });
+
+      // Highlight Q1: Frictionless Horizontal Track Glow & Label
+      if (activeQuestion === 1) {
+        ctx.save();
+        ctx.strokeStyle = "#1d4ed8";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(cannonMuzzleX - 4, trackSurfaceY - 4, clayLeftX - cannonMuzzleX + 4, 19);
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#1e40af";
+        ctx.font = '700 11.5px "Inter", "Noto Sans TC", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(t.trackLabel, (cannonMuzzleX + clayLeftX) / 2, trackSurfaceY + 28);
+        ctx.restore();
+      }
+
+      // Turned Brass Spring Cannon / Launcher on Left
+      const barrelTopY = ballCenterY - ballRadius - 5;
+      const barrelH = (ballRadius + 5) * 2;
+
+      // Cannon Wooden Carriage & Brass Wheel
+      ctx.fillStyle = "#5c2c12";
+      drawRoundRect(ctx, cannonBackX + 12, barrelTopY + barrelH - 4, cannonMuzzleX - cannonBackX - 24, benchY - (barrelTopY + barrelH - 4), 5);
+      ctx.fill();
+
+      ctx.fillStyle = "#b88228";
+      ctx.beginPath();
+      ctx.arc(cannonBackX + 42, benchY - 16, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#5c3b09";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Brass Cannon Barrel
+      const barrelGrad = ctx.createLinearGradient(0, barrelTopY, 0, barrelTopY + barrelH);
+      barrelGrad.addColorStop(0, "#855814");
+      barrelGrad.addColorStop(0.32, "#f7d47c");
+      barrelGrad.addColorStop(0.72, "#b57e24");
+      barrelGrad.addColorStop(1, "#66400a");
+      ctx.fillStyle = barrelGrad;
+      drawRoundRect(ctx, cannonBackX, barrelTopY, cannonMuzzleX - cannonBackX, barrelH, 6);
+      ctx.fill();
+      ctx.strokeStyle = "#4d3007";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Breech Knob & Coiled Spring Plunger
+      ctx.fillStyle = "#d9a441";
+      ctx.beginPath();
+      ctx.arc(cannonBackX - 6, ballCenterY, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const plungerX = simState === "ready" ? cannonMuzzleX - ballRadius * 2 - 10 : cannonMuzzleX - 10;
+      ctx.strokeStyle = "#3b280c";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      const coils = 6;
+      const springStart = cannonBackX + 10;
+      const springSpan = Math.max(12, plungerX - springStart);
+      for (let i = 0; i <= coils; i++) {
+        const sx = springStart + (i / coils) * springSpan;
+        const sy = ballCenterY + (i % 2 === 0 ? -6 : 6);
+        if (i === 0) ctx.moveTo(sx, ballCenterY);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // Launcher Label
+      ctx.fillStyle = "#4a3516";
+      ctx.font = '700 11px "Inter", "Noto Sans TC", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText(t.launcherLabel, (cannonBackX + cannonMuzzleX) / 2, barrelTopY - 9);
+
+      // Compute Current Sphere X Position in Pixels
+      const trackSpanPx = clayLeftX - cannonMuzzleX;
+      let ballCenterX;
+      if (simState === "ready") {
+        ballCenterX = cannonMuzzleX - ballRadius - 4;
+      } else if (simState === "track") {
+        ballCenterX = cannonMuzzleX + (ballPosM / TRACK_LENGTH_M) * trackSpanPx - ballRadius;
+      } else {
+        // Inside clay block
+        const dentPx = currentDepthM * 100 * pxPerCm;
+        ballCenterX = clayLeftX + dentPx - ballRadius * 0.45;
+      }
+
+      // Draw Horizontal Motion Trail (Ghost spheres along track)
+      if (simState === "track" && trailPositions.length > 1) {
+        trailPositions.forEach((tm, idx) => {
+          const alpha = ((idx + 1) / trailPositions.length) * 0.22;
+          const tx = cannonMuzzleX + (tm / TRACK_LENGTH_M) * trackSpanPx - ballRadius;
+          ctx.fillStyle = `rgba(180, 130, 46, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(tx, ballCenterY, ballRadius * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // C. GLASS-WALLED SOFT CLAY TANK, DISPLACED CLAY RIMS & GHOST CRATERS
+      // -----------------------------------------------------------------------
+      const activeDentPx = currentDepthM * 100 * pxPerCm;
+      const rimOutwardPx = Math.min(activeDentPx * 0.22, 10);
+
+      // Glass Tank Backing
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+      drawRoundRect(ctx, clayLeftX - 10, clayTopY - 6, clayWidthPx + 16, clayBottomY - clayTopY + 12, 6);
+      ctx.fill();
+
+      // Potter's Clay Body with Horizontal Tunnel Crater & Displaced Clay Lips
+      const clayGrad = ctx.createLinearGradient(clayLeftX, 0, clayRightX, 0);
+      clayGrad.addColorStop(0, "#d9822b");
+      clayGrad.addColorStop(0.25, "#b85d19");
+      clayGrad.addColorStop(0.75, "#8c4211");
+      clayGrad.addColorStop(1, "#632d0b");
+
+      ctx.fillStyle = clayGrad;
+      ctx.beginPath();
+      ctx.moveTo(clayLeftX, clayTopY);
+
+      if (activeDentPx > 0.4) {
+        const tunnelHalfH = ballRadius + 6;
+        const rimOuterH = tunnelHalfH + 12;
+
+        // Top displaced clay lip protruding slightly left
+        ctx.lineTo(clayLeftX, ballCenterY - rimOuterH);
+        ctx.quadraticCurveTo(
+          clayLeftX - rimOutwardPx,
+          ballCenterY - tunnelHalfH - 3,
+          clayLeftX,
+          ballCenterY - tunnelHalfH
+        );
+        // Horizontal tunnel cavity into clay
+        ctx.bezierCurveTo(
+          clayLeftX,
+          ballCenterY - tunnelHalfH * 0.6,
+          clayLeftX + activeDentPx + 4,
+          ballCenterY - ballRadius * 0.85,
+          clayLeftX + activeDentPx + 4,
+          ballCenterY
+        );
+        ctx.bezierCurveTo(
+          clayLeftX + activeDentPx + 4,
+          ballCenterY + ballRadius * 0.85,
+          clayLeftX,
+          ballCenterY + tunnelHalfH * 0.6,
+          clayLeftX,
+          ballCenterY + tunnelHalfH
+        );
+        // Bottom displaced clay lip
+        ctx.quadraticCurveTo(
+          clayLeftX - rimOutwardPx,
+          ballCenterY + tunnelHalfH + 3,
+          clayLeftX,
+          ballCenterY + rimOuterH
+        );
+      }
+
+      ctx.lineTo(clayLeftX, clayBottomY);
+      ctx.lineTo(clayRightX, clayBottomY);
+      ctx.lineTo(clayRightX, clayTopY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Vertical geological strata lines inside clay block
+      ctx.strokeStyle = "rgba(62, 26, 6, 0.2)";
+      ctx.lineWidth = 1;
+      [0.33, 0.66].forEach((frac) => {
+        const sx = clayLeftX + clayWidthPx * frac;
+        ctx.beginPath();
+        ctx.moveTo(sx, clayTopY + 4);
+        ctx.lineTo(sx, clayBottomY - 4);
+        ctx.stroke();
+      });
+
+      // Recorded Trial Ghost Markers inside Clay Block (if toggled on)
+      const showGhost = document.getElementById("chk-ghost").checked;
+      if (showGhost && recordedTrials.length > 0) {
+        recordedTrials.forEach((tr, idx) => {
+          const gx = clayLeftX + tr.dCm * pxPerCm;
+          if (gx < clayRightX - 6) {
+            ctx.save();
+            ctx.strokeStyle = activeQuestion === 3 ? "#6d28d9" : "rgba(255, 255, 255, 0.85)";
+            ctx.lineWidth = activeQuestion === 3 ? 2 : 1.5;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(gx, clayTopY + 16);
+            ctx.lineTo(gx, clayBottomY - 18);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Tag pill for recorded trial #
+            ctx.fillStyle = activeQuestion === 3 ? "#6d28d9" : "rgba(41, 32, 21, 0.82)";
+            drawRoundRect(ctx, gx - 13, clayTopY + 4 + (idx % 2) * 16, 26, 14, 4);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.font = '700 9.5px "Inter", sans-serif';
+            ctx.textAlign = "center";
+            ctx.fillText(`#${idx + 1}`, gx, clayTopY + 14 + (idx % 2) * 16);
+            ctx.restore();
+          }
+        });
+      }
+
+      // Polished Iron / Brass Sphere with Specular Highlight
+      const ballGrad = ctx.createRadialGradient(
+        ballCenterX - ballRadius * 0.35,
+        ballCenterY - ballRadius * 0.35,
+        ballRadius * 0.12,
+        ballCenterX,
+        ballCenterY,
+        ballRadius
+      );
+      ballGrad.addColorStop(0, "#ffffff");
+      ballGrad.addColorStop(0.28, "#f0c975");
+      ballGrad.addColorStop(0.75, "#9c6d21");
+      ballGrad.addColorStop(1, "#4d330b");
+
+      ctx.fillStyle = ballGrad;
+      ctx.beginPath();
+      ctx.arc(ballCenterX, ballCenterY, ballRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#3d2808";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Mass engraving on sphere
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 9.5px "Inter", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText(`${mass.toFixed(1)}kg`, ballCenterX, ballCenterY + 3.5);
+
+      // Clay Dust Burst Particles
+      clayParticles.forEach((p) => {
+        ctx.fillStyle = `rgba(180, 93, 25, ${Math.max(0, p.alpha)})`;
+        ctx.beginPath();
+        ctx.arc(clayLeftX + p.dx, ballCenterY + p.dy, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Glass Tank Brass Frame Border
+      ctx.strokeStyle = "#8c5e16";
+      ctx.lineWidth = 2.5;
+      drawRoundRect(ctx, clayLeftX - 10, clayTopY - 6, clayWidthPx + 16, clayBottomY - clayTopY + 12, 6);
+      ctx.stroke();
+
+      // Clay Tank Label
+      ctx.fillStyle = "#fef3c7";
+      ctx.font = '600 11px "Inter", "Noto Sans TC", sans-serif';
+      ctx.textAlign = "right";
+      ctx.fillText(t.clayLabel, clayRightX - 10, clayBottomY - 8);
+
+      // -----------------------------------------------------------------------
+      // D. BRASS DEPTH CALIPER & QUESTION HIGHLIGHT VECTORS
+      // -----------------------------------------------------------------------
+      const caliperY = clayTopY - 22;
+      // Ruler bar across top of clay tank (0 cm to 25 cm)
+      ctx.fillStyle = "#fdf6e3";
+      ctx.strokeStyle = "#b89b66";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(clayLeftX, caliperY, clayWidthPx, 13);
+      ctx.strokeRect(clayLeftX, caliperY, clayWidthPx, 13);
+
+      ctx.fillStyle = "#3b2f1e";
+      ctx.font = '600 9px "Inter", sans-serif';
+      ctx.textAlign = "center";
+      for (let cm = 0; cm <= MAX_DEPTH_CM; cm += 5) {
+        const tx = clayLeftX + cm * pxPerCm;
+        ctx.beginPath();
+        ctx.moveTo(tx, caliperY + 6);
+        ctx.lineTo(tx, caliperY + 13);
+        ctx.stroke();
+        ctx.fillText(`${cm}`, tx, caliperY + 5);
+      }
+
+      // Active Depth Measurement Bracket & Callout
+      if (activeDentPx > 0.6) {
+        const depthTipX = clayLeftX + activeDentPx + 4;
+        const bracketY = ballCenterY - ballRadius - 14;
+        const hl2 = activeQuestion === 2;
+
+        ctx.strokeStyle = hl2 ? "#b45309" : "#047857";
+        ctx.lineWidth = hl2 ? 2.4 : 1.8;
+
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(clayLeftX, ballCenterY);
+        ctx.lineTo(clayLeftX, bracketY - 4);
+        ctx.moveTo(depthTipX, ballCenterY);
+        ctx.lineTo(depthTipX, bracketY - 4);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.moveTo(clayLeftX, bracketY);
+        ctx.lineTo(depthTipX, bracketY);
+        ctx.stroke();
+
+        ctx.fillStyle = hl2 ? "#92400e" : "#065f46";
+        ctx.font = '700 11px "Inter", sans-serif';
+        ctx.textAlign = "left";
+        ctx.fillText(`d = ${(currentDepthM * 100).toFixed(2)} cm`, depthTipX + 6, bracketY + 4);
+      }
+
+      // Highlight Q2: Opposing Resistive Force Vector F_clay inside clay
+      if (activeQuestion === 2) {
+        const fStartX = Math.min(clayLeftX + activeDentPx + 58, clayRightX - 12);
+        const fEndX = Math.max(clayLeftX + activeDentPx + 14, clayLeftX + 12);
+        const fY = ballCenterY + ballRadius + 18;
+
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(fStartX, fY);
+        ctx.lineTo(fEndX, fY);
+        ctx.lineTo(fEndX + 7, fY - 5);
+        ctx.moveTo(fEndX, fY);
+        ctx.lineTo(fEndX + 7, fY + 5);
+        ctx.stroke();
+
+        drawSubText(ctx, "F", "clay", (fStartX + fEndX) / 2, fY + 14, 12, "#92400e", "center");
+      }
+
+      // Highlight Q1: Velocity Vector Arrow during track glide
+      if (activeQuestion === 1 && (simState === "ready" || simState === "track")) {
+        const vStartX = ballCenterX + ballRadius + 6;
+        const vEndX = vStartX + 26 + launchSpeed * 4;
+        ctx.strokeStyle = "#1d4ed8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(vStartX, ballCenterY);
+        ctx.lineTo(vEndX, ballCenterY);
+        ctx.lineTo(vEndX - 7, ballCenterY - 5);
+        ctx.moveTo(vEndX, ballCenterY);
+        ctx.lineTo(vEndX - 7, ballCenterY + 5);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1e40af";
+        ctx.font = '700 11.5px "Inter", sans-serif';
+        ctx.textAlign = "left";
+        ctx.fillText(`v = ${launchSpeed.toFixed(1)} m s⁻¹`, vStartX, ballCenterY - 10);
+      }
+
+      // Active Question Highlight Banner Pill
+      if (activeQuestion !== null) {
+        const bannerText = t["hlQ" + activeQuestion];
+        const bannerColors = {
+          1: { bg: "#eff6ff", border: "#1d4ed8", text: "#1e40af" },
+          2: { bg: "#fffbeb", border: "#b45309", text: "#92400e" },
+          3: { bg: "#f5f3ff", border: "#6d28d9", text: "#5b21b6" }
+        }[activeQuestion];
+
+        ctx.font = '700 11.5px "Inter", "Noto Sans TC", sans-serif';
+        const textW = ctx.measureText(bannerText).width;
+        const pillW = textW + 24;
+        const pillX = 18;
+        const pillY = 34;
+
+        ctx.fillStyle = bannerColors.bg;
+        ctx.strokeStyle = bannerColors.border;
+        ctx.lineWidth = 1.2;
+        drawRoundRect(ctx, pillX, pillY, pillW, 24, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = bannerColors.text;
+        ctx.textAlign = "left";
+        ctx.fillText(bannerText, pillX + 12, pillY + 16);
+      }
+    }
+
+    // Initialize Application
+    setLanguage("en");
+    resizeCanvas();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
